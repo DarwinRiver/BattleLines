@@ -12,7 +12,7 @@ You play on a **{desktop / laptop / phone with a touch screen / tablet}**. This 
 
 ## Rules for the test
 
-- Learn the game ONLY as a real player could: the site at https://ludocia.github.io/BattleLines/, its Rules page at https://ludocia.github.io/BattleLines/rules.html, and what the game screens tell you.
+- Learn the game ONLY as a real player could: the site at https://darwinriver.github.io/BattleLines/, its Rules page at https://darwinriver.github.io/BattleLines/rules.html, and what the game screens tell you.
 - Do NOT read the game's source code or any file in the repository, and don't search the web for the game. You are a new player, not a developer.
 - You play through a real Chromium browser, controlled with the driver below. Keep to this one browser.
 
@@ -20,7 +20,7 @@ You play on a **{desktop / laptop / phone with a touch screen / tablet}**. This 
 
 Your browser is already running. Send it a JSON list of actions with curl. Every reply gives you the page's visible text, any open dialog's text, the visible buttons and form fields with their screen positions (`@x,y`), what is on the map (units with their colour, strength and position, the hexes you can move to, target marks, objectives, your starting zone), any info box showing, and a screenshot path. Look at a screenshot with the Read tool whenever you need to see the map; positions in it are click positions.
 
-    curl -s localhost:{port} -d '[{"do":"goto","url":"https://ludocia.github.io/BattleLines/"}]'
+    curl -s localhost:{port} -d '[{"do":"goto","url":"https://darwinriver.github.io/BattleLines/"}]'
 
 Actions (send several at once; they run in order and stop at the first failure):
 

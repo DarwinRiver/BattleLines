@@ -15,7 +15,7 @@ These rules apply to every Claude session on this repository. They are the short
 - Work on the branch named for the session. Run the checks, report the change, and wait for the project lead to say "merge" (AD-02).
 - To merge, bring the session branch up to date with `main` (re-running the checks if `main` moved), fast-forward `main` to it and push. No pull request. Never force-push `main`.
 - Contributors from outside the project open pull requests, which the project lead squash-merges when CI is green.
-- A merge to `main` publishes itself to the live site, https://ludocia.github.io/BattleLines/. Follow the publish and report it, per AD-03 (`Procedures/SOPs/AD-03 Publishing the live site.md`).
+- A merge to `main` publishes itself to the live site, https://darwinriver.github.io/BattleLines/. Follow the publish and report it, per AD-03 (`Procedures/SOPs/AD-03 Publishing the live site.md`).
 
 ## Docs to keep current
 
@@ -43,4 +43,4 @@ When a change affects players or how the project works, update in the same chang
 - Battle Lines is a static site. The whole game travels in the link; every player sees the whole battlefield. No server, no accounts. Nothing is hidden: every player's hand of event cards is open too (#275), and anyone can open any player's link.
 - The rules engine (`src/shared/engine.ts`) is pure and deterministic. There are no dice: combat is a tally of modifiers, so the same orders always give the same result, and the page shows players exactly what their orders will do before they end the turn. The only chance is the random event cards drawn at the start of a turn (#176, `src/shared/events.ts`), dealt in order from a deck shuffled from the game's seed (#275); a card played acts on the whole turn, and the preview includes it.
 - A change that alters how a turn plays out, or how a link is written, changes games in progress: say so, increase `LINK_VERSION` and ask the project lead about keeping the old version available (DV-01 §4.4).
-- `rules.md` is the rulebook, published at https://ludocia.github.io/BattleLines/rules.html, and must describe the game the code plays. Update it in the same change as any mechanic it describes and run `npm run rules` to regenerate its tables and version; `npm test` fails while they are out of date (DV-02). The numbers are placeholders until the project lead settles them.
+- `rules.md` is the rulebook, published at https://darwinriver.github.io/BattleLines/rules.html, and must describe the game the code plays. Update it in the same change as any mechanic it describes and run `npm run rules` to regenerate its tables and version; `npm test` fails while they are out of date (DV-02). The numbers are placeholders until the project lead settles them.

@@ -16,7 +16,7 @@
 
 3. # <a id="3"></a>Required resources
 
-   1. <a id="3.1"></a>The live site, https://ludocia.github.io/BattleLines/, after the last merge has published ([AD-03](AD-03%20Publishing%20the%20live%20site.md)).
+   1. <a id="3.1"></a>The live site, https://darwinriver.github.io/BattleLines/, after the last merge has published ([AD-03](AD-03%20Publishing%20the%20live%20site.md)).
 
    2. <a id="3.2"></a>The developer setup in `README.md` (Node.js 22 or later and npm), and Chromium with Playwright, which Claude's cloud sessions have installed.
 

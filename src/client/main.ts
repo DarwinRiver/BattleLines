@@ -1019,7 +1019,7 @@ const MAX_ISSUE_URL = 8000;
  */
 function feedbackForm(gameUrl: string): string {
   return `<p>Tell us about a bug, an idea, or a rule that puzzled you. It goes to the project's
-      <a href="https://github.com/Ludocia/BattleLines/issues" target="_blank" rel="noopener">GitHub issues</a>, where anyone can read it.
+      <a href="https://github.com/DarwinRiver/BattleLines/issues" target="_blank" rel="noopener">GitHub issues</a>, where anyone can read it.
       <b>You need a free GitHub account to post it.</b></p>
     <form id="feedback" class="form">
       <label>What kind? <select name="kind">${FEEDBACK_KINDS.map((k) => `<option>${esc(k)}</option>`).join('')}</select></label>
@@ -1044,7 +1044,7 @@ function wireFeedback(form: HTMLFormElement, gameUrl: string, sent: () => void):
       ...(game ? [`**Game link**\n\n${game}`] : []), `**Browser and build**\n\n\`\`\`\n${details}\n\`\`\``,
       '_Sent from the Battle Lines Feedback page._'].join('\n\n');
     const fields = (game: string) => new URLSearchParams({ title: `[${kind}] ${String(data.get('title')).trim()}`, body: body(game) });
-    const base = 'https://github.com/Ludocia/BattleLines/issues/new?';
+    const base = 'https://github.com/DarwinRiver/BattleLines/issues/new?';
     let url = base + fields(data.get('game') ? gameUrl : '');
     const error = form.querySelector<HTMLElement>('.error')!;
     error.hidden = true;

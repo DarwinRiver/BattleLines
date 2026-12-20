@@ -1,6 +1,6 @@
 # Battle Lines
 
-**Play now: [ludocia.github.io/BattleLines](https://ludocia.github.io/BattleLines/)** · **[Read the rules](https://ludocia.github.io/BattleLines/rules.html)**
+**Play now: [darwinriver.github.io/BattleLines](https://darwinriver.github.io/BattleLines/)** · **[Read the rules](https://darwinriver.github.io/BattleLines/rules.html)**
 
 Battle Lines is a free correspondence wargame for two to four players, played on a hex map in your
 web browser. There is nothing to install, no account to create and no server: the whole game travels
@@ -96,7 +96,7 @@ named on the map, and in games of three or more the bar numbers the players in t
    every turn since they last moved, the cards in force and every hand. **Play {name}'s turn**, the only button
    in the header, opens the map to give orders. Each link starts with whose turn it is, for example `…/#Deploy-Cara/…` or `…/#Round3-Bob/…`.
 6. **Win.** The scenario decides how points are scored: **Hold the Field**, **King of the Hill**,
-   **Annihilation**, **Capture the Flags** or **Decisive Ground** (see the [rules](https://ludocia.github.io/BattleLines/rules.html#9-scenarios-scoring-and-the-end-of-the-battle)).
+   **Annihilation**, **Capture the Flags** or **Decisive Ground** (see the [rules](https://darwinriver.github.io/BattleLines/rules.html#9-scenarios-scoring-and-the-end-of-the-battle)).
    Bringing down an enemy unit scores too: in most scenarios, more the bigger the unit is beside your own army on the field, so an underdog picking off a dear unit scores most.
    After the attacks, your strongest attacker next to a beaten enemy advances into its hex, and an enemy that
    lost more than three quarters of its strength is pushed back a hex. The battle ends after the last round,
@@ -159,8 +159,8 @@ named on the map, and in games of three or more the bar numbers the players in t
   the web server. Keep the latest link of each game: it is the only copy.
 
 The full rules are in [rules.md](rules.md), also published as the
-[Rules page](https://ludocia.github.io/BattleLines/rules.html) of the live site. Their numbers, and the eras' armies
-and unit values, are **placeholders** while the game is playtested. Hand-made maps and more are planned: see the [open issues](https://github.com/Ludocia/BattleLines/issues).
+[Rules page](https://darwinriver.github.io/BattleLines/rules.html) of the live site. Their numbers, and the eras' armies
+and unit values, are **placeholders** while the game is playtested. Hand-made maps and more are planned: see the [open issues](https://github.com/DarwinRiver/BattleLines/issues).
 
 ## Design goals
 

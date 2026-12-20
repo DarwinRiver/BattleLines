@@ -3,7 +3,7 @@
 Battle Lines is a correspondence wargame for two to four players on a hex battlefield with no edges.
 Players take turns one after another and pass the game on as a link. Everyone sees the whole
 battlefield, and there are no dice: the page shows exactly what your orders will do before you end your
-turn. These rules describe the game as it plays on the [live site](https://ludocia.github.io/BattleLines/).
+turn. These rules describe the game as it plays on the [live site](https://darwinriver.github.io/BattleLines/).
 
 <!-- generated:version -->
 These rules are version **35**, the same as the game's link version: a link from another version won't open. If one doesn't, reload the page first, in case your browser kept an older copy of the game; if it still won't, the game was started under earlier rules; start a new one, as the rules are still being playtested and change often.
