@@ -312,23 +312,23 @@ Everything is after `#`, which browsers never send to the web server, so the hos
   remembers. It is plain HTML in `public/index.html`, so it shows before the script loads and link previews
   and search engines can read it; `main.ts` keeps a copy to show again whenever there is no game link. The
   setup form is at `#new` and the Feedback page at `#feedback` (#292); any other `#…` is a game link, so game links
-  are unchanged. The Feedback page builds an `issues/new?title=…&body=…` link: GitHub fills in a
-  new issue's title and text from a link, but not an issue form's fields (#293). The text has headed sections and
-  ends with "Sent from the Battle Lines Feedback page", by which the workflow `feedback-label.yml` adds the
-  `feedback` label (a link can set labels only for people with write access). The player posts it on GitHub, so the
-  site keeps no server and no keys. Within the site, the header's **Feedback** opens the same form in a dialog
-  over the page (#294), so a turn under way keeps its orders; a capturing click handler takes the click before the
-  board's leave-the-turn check. The `#feedback` page stays for the Rules page's link. The game link offered is the
-  one open, or on the page the last one opened in the tab; past 8,000 characters the link is left out.
+  are unchanged.
+- **Feedback** (#297) uses Darwin River's shared feedback panel, from `dr-feedback.js` (below): a reaction, a comment
+  and an optional email, sent privately to Darwin River's Supabase project, with no account. The panel's
+  **Feedback** tab sits at the right edge of every page; the header's **Feedback** opens the same panel over the
+  page (#294), so a turn under way keeps its orders (a capturing click handler takes the click before the board's
+  leave-the-turn check), and the `#feedback` page, linked from the Rules page, opens it too. The panel also offers
+  itself now and then after a turn is sent or a battle ends; the script decides when (at most once a week, never
+  after "Don't ask me again"). When the script hasn't loaded, the Feedback link says so and points to the GitHub
+  issues. This replaces the GitHub issue form of #292-#294 and its `feedback-label.yml` workflow.
 - **Play counts** (#296): the page loads Darwin River's shared counting script,
   `https://darwinriver.github.io/feedback/dr-feedback.js`, which sends a few anonymous counts to Darwin River's
   Supabase project: `game_create` (era, map size, points, number of players, scenario, rounds, event cards),
   `game_open` (era, phase, round, number of players, finished), `turn_send` (the same, when a deployment, turn or
   concession is sent) and `feedback_open`, plus the script's own page views and errors in the game's code. No game
   name, player name, link or typed text is sent. `src/client/stats.ts` wraps every call so a failure is ignored, and
-  the game works the same when the script is blocked or missing. The script's own feedback tab and prompts are off
-  (`data-tab="false"`, no `askFeedback`), so the Feedback form above stays the one way to send feedback. What is
-  recorded, and how to turn it off: https://darwinriver.github.io/privacy.html.
+  the game works the same when the script is blocked or missing. What is recorded, and how to turn it off:
+  https://darwinriver.github.io/privacy.html.
 - How to win is on the game screen (#76): the scenario's name in the game bar opens it, and the turn-start page
   repeats it. The board view carries who holds each objective and which are contested (`objectiveHolders`,
   `objectiveContested`, from the engine's `holderOf`), and the map rings each objective in its holder's colour,

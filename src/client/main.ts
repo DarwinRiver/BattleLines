@@ -5,7 +5,7 @@
 //   game link   see the battlefield; on turn 0 the player whose turn it is picks an army and
 //               places units; after that they give orders. Either way, finishing produces the
 //               link for the next player.
-import { track } from './stats.js';
+import { track, askFeedback, openFeedbackPanel } from './stats.js';
 import { mountBoard, SIDE_COLORS, SIDE_NAMES, type BoardContext, type BoardPlayer } from './board.js';
 import { esc, store, openDialog } from './util.js';
 import { ERAS, MAP_SIZES, POINT_LIMITS, MIN_PLAYERS, maxPlayers, zoneOf, SCENARIOS, roundOptions, OBJECTIVE_OPTIONS, zoneAngle, directionName, ONE_TURN } from '../shared/setup.js';
@@ -923,6 +923,7 @@ function commitTurn(ended: Game, hash: string, me: number): void {
   store.set(stateKey(ended.link.id, me), packState(ended.state));
   showInAddressBar(hash);
   remember(ended.link, hash, statusOf(ended));
+  askFeedback(ended.state.finished ? 'game_end' : 'turn_send', ended.state.finished ? 'How was that battle?' : 'How is the game going?'); // #297
 }
 
 /** After Done: the new position, with a header button to send the link again. */
@@ -965,6 +966,7 @@ function rematch(game: Game): void {
 
 function finalScreen(game: Game): void {
   const { link, state } = game;
+  askFeedback('game_end', 'How was that battle?'); // #297
   mountBoard(app, {
     showResult: true,
     onRematch: () => rematch(game),
@@ -1008,82 +1010,35 @@ async function reloadIfStale(): Promise<boolean> {
   }
 }
 
-// ---------------------------------------------------------------- feedback (#292)
-
-/** The game link last opened in this tab, offered to the Feedback page. */
-let lastGameHash = '';
-const FEEDBACK_KINDS = ['Something went wrong', 'An idea or change', 'A rules question', 'Other'];
-/** GitHub refuses very long links; past this the game link is left out, and the page says so. */
-const MAX_ISSUE_URL = 8000;
+// ---------------------------------------------------------------- feedback (#297)
 
 /**
- * Feedback (#292): a form that opens a new GitHub issue, its title and text filled in through the link (#293: GitHub
- * fills in an issue form's fields from a link no more, only the title and the text). The player posts it on GitHub:
- * no server, no keys. The text ends with a marker line, by which a workflow adds the feedback label.
- * #294: the header's Feedback opens it in a dialog over the page, so a turn under way is kept; the #feedback page
- * stays for the Rules page's link.
+ * Feedback (#297): Darwin River's shared feedback panel (dr-feedback.js, loaded by index.html), the same as in
+ * Darwin River's other games: a reaction, a comment and an optional email, sent privately, with no account. It
+ * replaces the GitHub issue form of #292-#294. The header's Feedback opens it over the page, so a turn under way is
+ * kept; the #feedback page (the Rules page's link, and old links) opens it too. When the script hasn't loaded
+ * (blocked or offline), the player is pointed to the GitHub issues instead.
  */
-function feedbackForm(gameUrl: string): string {
-  return `<p>Tell us about a bug, an idea, or a rule that puzzled you. It goes to the project's
-      <a href="https://github.com/DarwinRiver/BattleLines/issues" target="_blank" rel="noopener">GitHub issues</a>, where anyone can read it.
-      <b>You need a free GitHub account to post it.</b></p>
-    <form id="feedback" class="form">
-      <label>What kind? <select name="kind">${FEEDBACK_KINDS.map((k) => `<option>${esc(k)}</option>`).join('')}</select></label>
-      <label>Summary <input name="title" maxlength="100" required placeholder="In a few words"></label>
-      <label>Tell us more <textarea name="what" rows="6" required placeholder="What happened and what you expected, or what you would change and why"></textarea></label>
-      ${gameUrl ? `<label class="check"><input type="checkbox" name="game" checked> Include the link of the game I was playing. It holds the whole game, the players' names included, and the issue is public.</label>` : ''}
-      <label class="check"><input type="checkbox" name="device" checked> Include my browser and screen size</label>
-      <p class="error" hidden></p>
-      <div class="row"><button type="submit">Open on GitHub to post</button></div>
-      <p class="small">GitHub opens in a new tab with this filled in: check it and press <b>Create</b> there. Nothing is posted until you do.</p>
-    </form>`;
+const ISSUES_URL = 'https://github.com/DarwinRiver/BattleLines/issues';
+function openFeedback(from: string): boolean {
+  track('feedback_open', { from }); // #296
+  return openFeedbackPanel({ context: from, question: 'Tell us what you think of Battle Lines' });
 }
-
-/** Wires the form: sending opens GitHub in a new tab and calls sent(), or shows on the form why it can't. */
-function wireFeedback(form: HTMLFormElement, gameUrl: string, sent: () => void): void {
-  form.onsubmit = (ev) => {
-    ev.preventDefault();
-    const data = new FormData(form);
-    const kind = String(data.get('kind'));
-    const details = data.get('device') ? `Build: ${BUILD ?? 'unknown'}\nBrowser: ${navigator.userAgent}\nScreen: ${innerWidth}×${innerHeight}, pixel ratio ${devicePixelRatio}, ${matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'}` : `Build: ${BUILD ?? 'unknown'}`;
-    const body = (game: string) => [`**What kind?** ${kind}`, `**Tell us more**\n\n${String(data.get('what')).trim()}`,
-      ...(game ? [`**Game link**\n\n${game}`] : []), `**Browser and build**\n\n\`\`\`\n${details}\n\`\`\``,
-      '_Sent from the Battle Lines Feedback page._'].join('\n\n');
-    const fields = (game: string) => new URLSearchParams({ title: `[${kind}] ${String(data.get('title')).trim()}`, body: body(game) });
-    const base = 'https://github.com/DarwinRiver/BattleLines/issues/new?';
-    let url = base + fields(data.get('game') ? gameUrl : '');
-    const error = form.querySelector<HTMLElement>('.error')!;
-    error.hidden = true;
-    let warned = false;
-    if (url.length > MAX_ISSUE_URL) {
-      url = base + fields('');
-      error.textContent = 'The game link is too long to send this way, so it is left out: paste it into the issue on GitHub if you can.';
-      error.hidden = false;
-      warned = true;
-    }
-    if (url.length > MAX_ISSUE_URL) { error.textContent = 'That is too long to send this way: shorten it, or post the rest on GitHub.'; error.hidden = false; return; }
-    window.open(url, '_blank', 'noopener');
-    if (!warned) sent();
-  };
-}
+const feedbackFallback = `<p>The feedback form couldn't load: it may be blocked in this browser, or you may be offline.
+    You can tell us on the project's <a href="${ISSUES_URL}" target="_blank" rel="noopener">GitHub issues</a> instead (it needs a free GitHub account).</p>`;
 
 function feedbackScreen(): void {
-  const gameUrl = lastGameHash ? urlFor(lastGameHash) : '';
-  track('feedback_open', { from: 'page' }); // #296
   page(`<section class="hero"><h1>Send feedback</h1></section>
-    <section class="card">${feedbackForm(gameUrl)}</section>`);
-  wireFeedback(document.getElementById('feedback') as HTMLFormElement, gameUrl, () => {});
+    <section class="card"><p>Tell us about a bug, an idea, or a rule that puzzled you. It goes privately to the people who make the game, and you don't need an account.</p>
+      <div class="row"><button id="feedback-open">Send feedback</button></div><div id="feedback-fallback"></div></section>`);
+  const show = () => { if (!openFeedback('page')) document.getElementById('feedback-fallback')!.innerHTML = feedbackFallback; };
+  document.getElementById('feedback-open')!.onclick = show;
+  show();
 }
 
-/** #294: the header's Feedback link opens the form in a dialog, before the board's leave-the-turn check sees the click. */
+/** #294, #297: the header's Feedback opens the panel over the page, before the board's leave-the-turn check sees the click. */
 function feedbackDialog(): void {
-  const hash = location.hash.slice(1);
-  const gameUrl = hash && hash !== 'new' && hash !== 'feedback' && hash === lastGameHash ? urlFor(hash) : '';
-  track('feedback_open', { from: 'dialog' }); // #296
-  const dlg = openDialog('Send feedback', feedbackForm(gameUrl));
-  dlg.classList.add('feedback-dialog');
-  wireFeedback(dlg.querySelector('form')!, gameUrl, () => dlg.close());
-  dlg.querySelector<HTMLInputElement>('input[name="title"]')?.focus();
+  if (!openFeedback('header')) openDialog('Send feedback', `${feedbackFallback}<div class="row dlg-buttons"><button class="secondary" data-dialog-close>Close</button></div>`);
 }
 document.addEventListener('click', (ev) => {
   const a = (ev.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href$="#feedback"]');
@@ -1103,7 +1058,6 @@ async function route(first = false): Promise<void> {
   if (hash === 'feedback') return feedbackScreen();
   try {
     gameScreen(await readGame(hash), hash);
-    lastGameHash = hash; // #292: offered to the Feedback page
   } catch (err) {
     page(`<section class="card"><h2>This link can't be opened</h2>
       <p>${esc(err instanceof LinkError ? err.message : 'It may be damaged or incomplete.')}</p>
