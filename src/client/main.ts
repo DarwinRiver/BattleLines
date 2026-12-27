@@ -5,6 +5,7 @@
 //   game link   see the battlefield; on turn 0 the player whose turn it is picks an army and
 //               places units; after that they give orders. Either way, finishing produces the
 //               link for the next player.
+import { track } from './stats.js';
 import { mountBoard, SIDE_COLORS, SIDE_NAMES, type BoardContext, type BoardPlayer } from './board.js';
 import { esc, store, openDialog } from './util.js';
 import { ERAS, MAP_SIZES, POINT_LIMITS, MIN_PLAYERS, maxPlayers, zoneOf, SCENARIOS, roundOptions, OBJECTIVE_OPTIONS, zoneAngle, directionName, ONE_TURN } from '../shared/setup.js';
@@ -477,6 +478,8 @@ function setupScreen(): void {
     const hash = await encodeGame(game.link);
     showInAddressBar(hash);
     remember(game.link, hash, statusOf(game));
+    track('game_create', { era: game.state.era, size: game.state.size, points: game.state.pointLimit, players: game.link.players.length,
+      scenario: game.state.scenario, rounds: game.state.turnLimit, events: String(data.get('events') ?? 'mild') }); // #296
     createdScreen(game, hash);
   });
 }
@@ -522,6 +525,7 @@ function outLine(game: Game): string {
 function gameScreen(game: Game, hash: string): void {
   const { link, state } = game;
   remember(link, hash, statusOf(game));
+  track('game_open', { era: state.era, phase: state.phase, round: state.turn, players: link.players.length, finished: !!state.finished }); // #296
   if (state.finished) return finalScreen(game);
   const who = link.players[state.current];
   mountBoard(app, {
@@ -914,6 +918,8 @@ function nextTurnDialog(ended: Game, hash: string, me: number, summaryHtml: stri
 }
 
 function commitTurn(ended: Game, hash: string, me: number): void {
+  track('turn_send', { era: ended.state.era, phase: ended.state.phase, round: ended.state.turn, players: ended.link.players.length,
+    finished: !!ended.state.finished }); // #296
   store.set(stateKey(ended.link.id, me), packState(ended.state));
   showInAddressBar(hash);
   remember(ended.link, hash, statusOf(ended));
@@ -1063,6 +1069,7 @@ function wireFeedback(form: HTMLFormElement, gameUrl: string, sent: () => void):
 
 function feedbackScreen(): void {
   const gameUrl = lastGameHash ? urlFor(lastGameHash) : '';
+  track('feedback_open', { from: 'page' }); // #296
   page(`<section class="hero"><h1>Send feedback</h1></section>
     <section class="card">${feedbackForm(gameUrl)}</section>`);
   wireFeedback(document.getElementById('feedback') as HTMLFormElement, gameUrl, () => {});
@@ -1072,6 +1079,7 @@ function feedbackScreen(): void {
 function feedbackDialog(): void {
   const hash = location.hash.slice(1);
   const gameUrl = hash && hash !== 'new' && hash !== 'feedback' && hash === lastGameHash ? urlFor(hash) : '';
+  track('feedback_open', { from: 'dialog' }); // #296
   const dlg = openDialog('Send feedback', feedbackForm(gameUrl));
   dlg.classList.add('feedback-dialog');
   wireFeedback(dlg.querySelector('form')!, gameUrl, () => dlg.close());

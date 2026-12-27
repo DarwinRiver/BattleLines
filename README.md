@@ -209,7 +209,7 @@ pull requests are tested by `.github/workflows/tests.yml`. See [AD-03](Procedure
   - `link.ts`: the link encoding (compression, base64url).
   - `game.ts`: set up a game, deploy, end a turn, read a link, check the other players' turns by replay.
   - `types.ts`: data shapes.
-- `src/client/`: the web page. `main.ts`: screens (set up, deploy, play a turn, send the link). `board.ts`: the map (orders are given on it), unit info boxes and deployment. `terrain-art.ts`: terrain icons and the elevation colours.
+- `src/client/`: the web page. `main.ts`: screens (set up, deploy, play a turn, send the link). `board.ts`: the map (orders are given on it), unit info boxes and deployment. `terrain-art.ts`: terrain icons and the elevation colours. `stats.ts`: anonymous play counts for Darwin River (#296; see `design.md`).
 - `public/`: `index.html` (which also holds the landing page, shown when there is no game link) and `style.css`.
 - `src/rules/`: the tables in `rules.md` that are generated from the game data.
 - `scripts/`: site assembly (including the Rules page, built from `rules.md`), a small local web server, `update-rules.mjs`, `unit-stats.mjs` (what each unit type dealt, took and lost in playtests, from their links, #242), and `playtest/`, the tools for running a playtest (a tester's browser driver, saving and relaying links, the replay check), per DV-03.

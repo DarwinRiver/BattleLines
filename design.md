@@ -320,6 +320,15 @@ Everything is after `#`, which browsers never send to the web server, so the hos
   over the page (#294), so a turn under way keeps its orders; a capturing click handler takes the click before the
   board's leave-the-turn check. The `#feedback` page stays for the Rules page's link. The game link offered is the
   one open, or on the page the last one opened in the tab; past 8,000 characters the link is left out.
+- **Play counts** (#296): the page loads Darwin River's shared counting script,
+  `https://darwinriver.github.io/feedback/dr-feedback.js`, which sends a few anonymous counts to Darwin River's
+  Supabase project: `game_create` (era, map size, points, number of players, scenario, rounds, event cards),
+  `game_open` (era, phase, round, number of players, finished), `turn_send` (the same, when a deployment, turn or
+  concession is sent) and `feedback_open`, plus the script's own page views and errors in the game's code. No game
+  name, player name, link or typed text is sent. `src/client/stats.ts` wraps every call so a failure is ignored, and
+  the game works the same when the script is blocked or missing. The script's own feedback tab and prompts are off
+  (`data-tab="false"`, no `askFeedback`), so the Feedback form above stays the one way to send feedback. What is
+  recorded, and how to turn it off: https://darwinriver.github.io/privacy.html.
 - How to win is on the game screen (#76): the scenario's name in the game bar opens it, and the turn-start page
   repeats it. The board view carries who holds each objective and which are contested (`objectiveHolders`,
   `objectiveContested`, from the engine's `holderOf`), and the map rings each objective in its holder's colour,
